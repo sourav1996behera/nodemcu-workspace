@@ -1,0 +1,21 @@
+{
+    "micropico.manualComDevice": "/dev/tty.usbserial-0001",
+    "micropico.autoConnect": true,
+    "python.createEnvironment.trigger": "off",
+    "python.analysis.stubPath": "${workspaceFolder}/.stubs",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/.stubs",
+        "~/.micropico-stubs/included"
+    ],
+    "python.analysis.typeshedPaths": [
+        "${workspaceFolder}/.stubs",
+        "~/.micropico-stubs/included"
+    ],
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingModuleSource": "none"
+    },
+    "python.languageServer": "Pylance",
+    "python.analysis.typeCheckingMode": "basic",
+    "python.terminal.activateEnvironment": false,
+    "micropico.openOnStart": true
+}
