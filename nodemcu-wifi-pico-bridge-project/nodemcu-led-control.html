@@ -2,21 +2,25 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NodeMCU LED Control</title>
+    <title>Pico LED Control via NodeMCU</title>
     <style>
         body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
         .btn { display: inline-block; padding: 16px 36px; font-size: 20px; margin: 10px;
                color: white; text-decoration: none; border-radius: 8px; }
         .on { background-color: #28a745; }
         .off { background-color: #dc3545; }
+        .exit { background-color: #6c757d; font-size: 16px; padding: 12px 28px; margin-top: 25px; }
     </style>
 </head>
 <body>
-    <h1>NodeMCU GPIO 2 LED</h1>
-    <p>Current State: <strong>{{STATE}}</strong></p>
+    <h1>Raspberry Pi Pico LED Control</h1>
+    <p>Pico LED State: <strong>{{STATE}}</strong></p>
     <p>
-        <a href="/?led=on" class="btn on">LED ON</a>
-        <a href="/?led=off" class="btn off">LED OFF</a>
+        <a href="/?led=on" class="btn on">PICO LED ON</a>
+        <a href="/?led=off" class="btn off">PICO LED OFF</a>
+    </p>
+    <p>
+        <a href="/stop" class="btn exit">EXIT SERVER</a>
     </p>
 </body>
 </html>

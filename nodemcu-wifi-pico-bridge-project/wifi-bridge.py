@@ -18,13 +18,12 @@ while not wlan.isconnected():
     time.sleep(0.5)
 
 ip = wlan.ifconfig()[0]
-print("Connected! Open this URL in your browser:")
-print("http://" + ip)
-print("Switching UART0 to D8/D7 for Pico communication...")
+print("\nConnected! Open this URL in your browser: http://" + ip)
 time.sleep(1)
 
 # 2. Detach USB REPL from UART0 and map UART0 to D8 (TX=GPIO15) & D7 (RX=GPIO13)
 uos.dupterm(None, 1)
+print("UART0 on D8/D7 for Pico communication.")
 uart = UART(0, baudrate=9600, tx=Pin(15), rx=Pin(13))
 
 pico_state = "UNKNOWN"
@@ -44,7 +43,6 @@ def send_to_pico(command):
             msg = uart.readline()
             if msg:
                 text = msg.decode().strip()
-                print("Received from Pico:", text)
                 if text in ("ON", "OFF"):
                     pico_state = text
                     return
@@ -67,18 +65,33 @@ server.listen(5)
 
 try:
     # Ask Pico for its initial state on startup
-    send_to_pico("STATUS")
+    send_to_pico("STARTED...")
 
     while True:
         conn, addr = server.accept()
         request = conn.recv(1024).decode()
 
-        if "GET /?led=on" in request:
+        if "GET /stop" in request:
+            send_to_pico("OFF")
+            conn.send("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n<h1>Bridge Stopped.</h1>")
+            conn.close()
+            raise KeyboardInterrupt("Stopped via browser (/stop)")
+        elif "GET /?led=on" in request:
             send_to_pico("ON")
+            # Redirect browser URL back to "/" so Refresh never re-sends ON
+            conn.send("HTTP/1.1 303 See Other\r\nLocation: /\r\nConnection: close\r\n\r\n")
+            conn.close()
+            continue
         elif "GET /?led=off" in request:
             send_to_pico("OFF")
-        elif "GET / " in request:
-            send_to_pico("STATUS")
+            # Redirect browser URL back to "/" so Refresh never re-sends OFF
+            conn.send("HTTP/1.1 303 See Other\r\nLocation: /\r\nConnection: close\r\n\r\n")
+            conn.close()
+            continue
+        elif "GET /favicon.ico" in request:
+            conn.send("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n")
+            conn.close()
+            continue
 
         response = web_page()
         conn.send("HTTP/1.1 200 OK\r\n")
@@ -88,9 +101,12 @@ try:
         conn.close()
 
 except (KeyboardInterrupt, Exception) as e:
-    print("Program stopped:", e)
+    stop_reason = str(e)
 
 finally:
+    send_to_pico("STOPPED...")
     server.close()
     uos.dupterm(UART(0, 115200), 1)
+    time.sleep(0.1)
+    print("\nProgram stopped:", stop_reason if "stop_reason" in locals() else "Unknown")
     print("Exiting program.")
